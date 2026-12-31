@@ -1,4 +1,4 @@
-name: Generate snake animation
+name: Refresh profile stats and snake
 
 on:
   schedule:
@@ -14,13 +14,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
       - name: Generate snake SVGs
         uses: Platane/snk/svg-only@v3
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/github-snake.svg
-            dist/github-snake-dark.svg?palette=github-dark&color_snake=#A855F7&color_dots=#161B22,#2E1065,#5B21B6,#7C3AED,#C4B5FD
+            dist/github-snake.svg?color_snake=#000000&color_dots=#eeeeee,#cfcfcf,#999999,#707070,#444444
+            dist/github-snake-dark.svg?palette=github-dark&color_snake=#ffffff&color_dots=#222222,#494949,#727272,#a4a4a4,#cdcdcd
+
+      - name: Render GitHub stats
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/stats.py
 
       - name: Push to output branch
         uses: crazy-max/ghaction-github-pages@v4
